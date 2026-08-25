@@ -330,10 +330,13 @@ export const screeningSchema = {
   properties: {
     score: {
       type: "integer",
+      description: "AI-generated candidate match score from 1 to 10.",
     },
 
     reason: {
       type: "string",
+      description:
+        "A concise AI-generated recruitment summary explaining the score. Include the candidate's strongest matching skills, important missing requirements, relevant experience, and final recommendation.",
     },
   },
 

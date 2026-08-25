@@ -7,7 +7,7 @@ export function Icon({ name, size = 18 }) {
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: "2",
+    strokeWidth: "1.8",
     strokeLinecap: "round",
     strokeLinejoin: "round",
   };
@@ -15,9 +15,10 @@ export function Icon({ name, size = 18 }) {
   if (name === "home") {
     return (
       <svg {...commonProps}>
-        <path d="M3 10.5 12 3l9 7.5" />
-        <path d="M5 9.5V21h14V9.5" />
-        <path d="M9 21v-6h6v6" />
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" />
       </svg>
     );
   }
@@ -25,10 +26,10 @@ export function Icon({ name, size = 18 }) {
   if (name === "resume") {
     return (
       <svg {...commonProps}>
-        <rect x="5" y="3" width="14" height="18" rx="2" />
-        <path d="M9 8h6" />
+        <path d="M6 3h9l4 4v14H6z" />
+        <path d="M14 3v5h5" />
         <path d="M9 12h6" />
-        <path d="M9 16h4" />
+        <path d="M9 16h6" />
       </svg>
     );
   }
@@ -36,10 +37,9 @@ export function Icon({ name, size = 18 }) {
   if (name === "briefcase") {
     return (
       <svg {...commonProps}>
-        <rect x="3" y="7" width="18" height="13" rx="2" />
-        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-        <path d="M3 12h18" />
-        <path d="M10 12v2h4v-2" />
+        <rect x="3" y="6" width="18" height="14" rx="2" />
+        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        <path d="M3 11h18" />
       </svg>
     );
   }
@@ -47,10 +47,10 @@ export function Icon({ name, size = 18 }) {
   if (name === "screening") {
     return (
       <svg {...commonProps}>
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-4-4" />
-        <path d="M8 11h6" />
-        <path d="M11 8v6" />
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m16 16 5 5" />
+        <path d="M8 10.5h5" />
+        <path d="M10.5 8v5" />
       </svg>
     );
   }
@@ -58,7 +58,7 @@ export function Icon({ name, size = 18 }) {
   if (name === "arrow") {
     return (
       <svg {...commonProps}>
-        <path d="M5 12h14" />
+        <path d="M5 12h13" />
         <path d="m13 6 6 6-6 6" />
       </svg>
     );
@@ -69,22 +69,22 @@ export function Icon({ name, size = 18 }) {
 
 const navigation = [
   {
-    name: "Dashboard",
+    name: "Overview",
     path: "/",
     icon: "home",
   },
   {
-    name: "Resumes",
+    name: "Candidate Pool",
     path: "/resumes",
     icon: "resume",
   },
   {
-    name: "Job Descriptions",
+    name: "Open Roles",
     path: "/job-descriptions",
     icon: "briefcase",
   },
   {
-    name: "Screening",
+    name: "Match Engine",
     path: "/screenings",
     icon: "screening",
   },
@@ -92,25 +92,22 @@ const navigation = [
 
 function AppShell({ children }) {
   return (
-    <div className="min-h-screen bg-[#f6f7f2] text-[#15222c]">
-      <header className="border-b border-[#e1e4dd] bg-white">
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between px-5 py-4 sm:px-8">
-          
-          <NavLink
-            to="/"
-            className="flex items-center gap-3"
-          >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#15222c] text-sm font-black text-white">
-              H
+    <div className="min-h-screen bg-[#f4f7fb] text-[#172033]">
+      <header className="border-b border-[#e4e8f0] bg-[#111827]">
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between px-5 py-4 sm:px-8">
+
+          <NavLink to="/" className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400 text-sm font-black text-[#0f172a] shadow-lg shadow-cyan-400/20">
+              TM
             </div>
 
             <div>
-              <p className="text-lg font-black tracking-tight">
+              <p className="text-lg font-extrabold tracking-tight text-white">
                 TalentMatch
               </p>
 
-              <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#82908e]">
-                AI Recruitment
+              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                Intelligent Hiring
               </p>
             </div>
           </NavLink>
@@ -122,10 +119,10 @@ function AppShell({ children }) {
                 to={item.path}
                 end={item.path === "/"}
                 className={({ isActive }) =>
-                  `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                  `flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                     isActive
-                      ? "bg-[#edf3e7] text-[#526e3e]"
-                      : "text-[#718087] hover:bg-[#f5f6f2] hover:text-[#15222c]"
+                      ? "bg-cyan-400 text-[#0f172a] shadow-sm"
+                      : "text-slate-300 hover:bg-white/10 hover:text-white"
                   }`
                 }
               >
@@ -137,7 +134,7 @@ function AppShell({ children }) {
         </div>
       </header>
 
-      <main className="px-5 py-8 sm:px-8 sm:py-10">
+      <main className="mx-auto max-w-[1320px] px-5 py-8 sm:px-8 sm:py-10">
         {children}
       </main>
     </div>

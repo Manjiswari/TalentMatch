@@ -1,23 +1,18 @@
-function StatCard({
-  label,
-  value,
-  description,
-  icon,
-}) {
+function StatCard({ label, value, description, icon }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="group rounded-2xl border border-[#e2e7ef] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-cyan-200 hover:shadow-md">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
             {label}
           </p>
 
-          <p className="mt-3 text-3xl font-black text-slate-900">
+          <p className="mt-3 text-3xl font-black tracking-tight text-[#172033]">
             {value}
           </p>
         </div>
 
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-xl">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-lg transition group-hover:bg-cyan-50">
           {icon}
         </div>
       </div>

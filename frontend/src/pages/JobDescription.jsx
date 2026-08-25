@@ -10,7 +10,6 @@ function JobDescription() {
   const [jobs, setJobs] = useState([]);
   const [text, setText] = useState("");
   const [selectedJob, setSelectedJob] = useState(null);
-
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -18,14 +17,13 @@ function JobDescription() {
     fetchJobs();
   }, []);
 
-  // GET all job descriptions
   const fetchJobs = async () => {
     try {
       const response = await fetch(API_URL);
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Failed to fetch jobs");
+        throw new Error(data.error || "Unable to load roles");
       }
 
       setJobs(data.jobs || []);
@@ -35,10 +33,9 @@ function JobDescription() {
     }
   };
 
-  // POST - create job description
   const createJob = async () => {
     if (!text.trim()) {
-      setMessage("Enter a job description first");
+      setMessage("Paste a role description before analyzing it");
       return;
     }
 
@@ -51,20 +48,19 @@ function JobDescription() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          text,
-        }),
+        body: JSON.stringify({ text }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Failed to create job description");
+        throw new Error(
+          data.error || "Role analysis failed"
+        );
       }
 
-      setMessage("Job description created successfully");
+      setMessage("Role successfully structured by AI");
       setText("");
-
       setSelectedJob(data.job);
 
       await fetchJobs();
@@ -76,14 +72,15 @@ function JobDescription() {
     }
   };
 
-  // GET one job description
   const viewJob = async (id) => {
     try {
       const response = await fetch(`${API_URL}/${id}`);
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Failed to fetch job description");
+        throw new Error(
+          data.error || "Unable to open role"
+        );
       }
 
       setSelectedJob(data.job);
@@ -93,7 +90,6 @@ function JobDescription() {
     }
   };
 
-  // PUT - update job description
   const updateJob = async () => {
     if (!selectedJob) return;
 
@@ -117,11 +113,13 @@ function JobDescription() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Failed to update job");
+        throw new Error(
+          data.error || "Could not update role"
+        );
       }
 
       setSelectedJob(data.job);
-      setMessage("Job description updated successfully");
+      setMessage("Role configuration saved");
 
       await fetchJobs();
     } catch (error) {
@@ -132,9 +130,8 @@ function JobDescription() {
     }
   };
 
-  // DELETE
   const deleteJob = async (id) => {
-    if (!window.confirm("Delete this job description?")) {
+    if (!window.confirm("Remove this role?")) {
       return;
     }
 
@@ -146,15 +143,16 @@ function JobDescription() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Failed to delete job");
+        throw new Error(
+          data.error || "Unable to remove role"
+        );
       }
 
       if (selectedJob?.id === id) {
         setSelectedJob(null);
       }
 
-      setMessage("Job description deleted");
-
+      setMessage("Role removed");
       await fetchJobs();
     } catch (error) {
       console.error(error);
@@ -163,105 +161,141 @@ function JobDescription() {
   };
 
   return (
-    <div className="mx-auto max-w-[1240px]">
-      {/* Header */}
+    <div>
+
       <div className="mb-8">
-        <h1 className="text-4xl font-extrabold tracking-[-0.06em] text-[#15222c] sm:text-5xl">
-          Job descriptions
+        <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-600">
+          Hiring Configuration
+        </p>
+
+        <h1 className="mt-2 text-4xl font-black tracking-tight text-slate-900 sm:text-5xl">
+          Open Roles
         </h1>
 
-        <p className="mt-3 text-sm leading-6 text-[#718087]">
-          Add job descriptions and let AI convert them into structured
-          requirements.
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500">
+          Feed a raw job description into the AI engine and turn it into
+          structured requirements for candidate matching.
         </p>
       </div>
 
-      {/* Create */}
-      <div className="mb-8 border border-[#e1e4dd] bg-[#fbfbf7] p-6 sm:p-8">
-        <h2 className="mb-4 text-lg font-semibold">
-          Create Job Description
-        </h2>
+      {/* Analyzer */}
+      <div className="mb-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={10}
-          placeholder="Paste the job description here..."
-          className="w-full resize-none rounded-lg border border-[#d9dfd8] bg-white p-4 text-sm outline-none focus:border-[#9fca4e] focus:ring-2 focus:ring-[#c8f36a]/40"
-        />
-
-        <button
-          onClick={createJob}
-          disabled={loading}
-          className="mt-4 rounded-lg bg-[#15222c] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#273944] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {loading ? "Processing..." : "Analyze Job Description"}
-        </button>
-
-        {message && (
-          <p className="mt-4 rounded-lg bg-gray-50 p-3 text-sm text-gray-600">
-            {message}
+        <div className="bg-slate-900 px-6 py-6 text-white sm:px-8">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-cyan-300">
+            AI Role Parser
           </p>
-        )}
+
+          <h2 className="mt-2 text-2xl font-black">
+            Define a hiring target
+          </h2>
+
+          <p className="mt-2 text-sm text-slate-400">
+            Paste the complete role description below.
+          </p>
+        </div>
+
+        <div className="p-6 sm:p-8">
+
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={11}
+            placeholder="Example: We are looking for a Java Full Stack Developer..."
+            className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 outline-none transition focus:border-cyan-400 focus:bg-white focus:ring-4 focus:ring-cyan-100"
+          />
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+
+            <button
+              onClick={createJob}
+              disabled={loading}
+              className="rounded-xl bg-cyan-400 px-6 py-3 text-sm font-black text-slate-950 transition hover:bg-cyan-300 disabled:opacity-50"
+            >
+              {loading ? "Analyzing role..." : "Extract Requirements"}
+            </button>
+
+            <span className="text-xs text-slate-400">
+              AI will identify skills, qualifications and responsibilities.
+            </span>
+          </div>
+
+          {message && (
+            <p className="mt-4 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
+              {message}
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Job list */}
-        <div className="border border-[#e1e4dd] bg-[#fbfbf7] p-6 sm:p-8">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">
-              Job Descriptions
-            </h2>
+      <div className="grid gap-6 xl:grid-cols-[0.85fr_1.15fr]">
+
+        {/* Roles */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Roles
+              </p>
+
+              <h2 className="mt-1 text-xl font-black text-slate-900">
+                Hiring targets
+              </h2>
+            </div>
 
             <button
               onClick={fetchJobs}
-              className="text-sm text-gray-500 hover:text-black"
+              className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50"
             >
-              Refresh
+              Reload
             </button>
           </div>
 
           {jobs.length === 0 ? (
-            <p className="text-sm text-gray-500">
-              No job descriptions found.
-            </p>
+            <div className="flex min-h-48 items-center justify-center rounded-xl border border-dashed border-slate-200">
+              <p className="text-sm text-slate-400">
+                No roles configured yet.
+              </p>
+            </div>
           ) : (
             <div className="space-y-3">
               {jobs.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-lg border border-gray-200 bg-white p-4"
+                  className="rounded-xl border border-slate-200 p-4 transition hover:border-cyan-200 hover:bg-slate-50"
                 >
                   <div className="flex items-start justify-between gap-4">
+
                     <div>
-                      <p className="font-bold text-gray-900">
+                      <p className="font-black text-slate-900">
                         {item.job_description?.title ||
-                          `Job Description #${item.id}`}
+                          `Role #${item.id}`}
                       </p>
 
-                      <p className="mt-1 text-sm text-gray-500">
+                      <p className="mt-1 text-sm text-slate-500">
                         {item.job_description?.company ||
-                          "Company not specified"}
+                          "Company unspecified"}
                       </p>
 
-                      <p className="mt-1 text-xs text-gray-400">
-                        ID: {item.id}
+                      <p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                        Role ID {item.id}
                       </p>
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex shrink-0 gap-2">
                       <button
                         onClick={() => viewJob(item.id)}
-                        className="rounded-md border px-3 py-1.5 text-sm hover:bg-gray-50"
+                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-white"
                       >
-                        View
+                        Inspect
                       </button>
 
                       <button
                         onClick={() => deleteJob(item.id)}
-                        className="rounded-md bg-red-50 px-3 py-1.5 text-sm text-red-600 hover:bg-red-100"
+                        className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-100"
                       >
-                        Delete
+                        Remove
                       </button>
                     </div>
                   </div>
@@ -272,26 +306,31 @@ function JobDescription() {
         </div>
 
         {/* Editor */}
-        <div className="border border-[#e1e4dd] bg-[#fbfbf7] p-6 sm:p-8">
-          <h2 className="mb-4 text-lg font-semibold">
-            Job Details
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+
+          <p className="text-xs font-bold uppercase tracking-wider text-cyan-600">
+            Structured requirements
+          </p>
+
+          <h2 className="mt-1 text-xl font-black text-slate-900">
+            Role configuration
           </h2>
 
           {!selectedJob ? (
-            <div className="flex h-64 items-center justify-center rounded-lg border border-dashed border-[#cfd8ce] bg-white">
-              <p className="text-sm text-gray-400">
-                Select a job description to view or edit it.
+            <div className="mt-5 flex h-64 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50">
+              <p className="text-sm text-slate-400">
+                Select a role to inspect its requirements.
               </p>
             </div>
           ) : (
-            <>
-              <div className="mb-4 rounded-lg bg-gray-50 p-3">
-                <p className="text-xs text-gray-400">
-                  Job Description ID
+            <div className="mt-5">
+              <div className="mb-5 rounded-xl bg-slate-900 p-4 text-white">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Role identifier
                 </p>
 
-                <p className="font-medium">
-                  {selectedJob.id}
+                <p className="mt-1 font-black">
+                  #{selectedJob.id}
                 </p>
               </div>
 
@@ -308,11 +347,13 @@ function JobDescription() {
               <button
                 onClick={updateJob}
                 disabled={loading}
-                className="mt-4 w-full rounded-lg bg-[#15222c] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#273944] disabled:opacity-50"
+                className="mt-5 w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-black text-white hover:bg-slate-800 disabled:opacity-50"
               >
-                {loading ? "Saving..." : "Save Changes"}
+                {loading
+                  ? "Saving configuration..."
+                  : "Save Role Configuration"}
               </button>
-            </>
+            </div>
           )}
         </div>
       </div>

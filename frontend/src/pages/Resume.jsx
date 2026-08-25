@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { ResumeEditor } from "../components/StructuredEditors";
 
-const API_URL = (import.meta.env.VITE_BACKEND_URL || "http://localhost:3000") + "/api/resumes";
+const API_URL =
+  (import.meta.env.VITE_BACKEND_URL || "http://localhost:3000") +
+  "/api/resumes";
 
 function Resume() {
   const [resumes, setResumes] = useState([]);
@@ -10,16 +12,14 @@ function Resume() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  // Fetch all resumes
   const fetchResumes = async () => {
     try {
       const response = await fetch(API_URL);
       const data = await response.json();
-
       setResumes(data.resumes || []);
     } catch (error) {
       console.error(error);
-      setMessage("Failed to fetch resumes");
+      setMessage("Unable to load candidate profiles");
     }
   };
 
@@ -27,10 +27,9 @@ function Resume() {
     fetchResumes();
   }, []);
 
-  // Upload resumes
   const handleUpload = async () => {
     if (files.length === 0) {
-      setMessage("Select at least one file");
+      setMessage("Choose one or more resume files first");
       return;
     }
 
@@ -52,13 +51,12 @@ function Resume() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Upload failed");
+        throw new Error(data.error || "Resume processing failed");
       }
 
-      setMessage(`${data.resumes.length} file(s) processed`);
+      setMessage(`${data.resumes.length} candidate profile(s) created`);
       setFiles([]);
 
-      // Reset file input
       document.getElementById("fileInput").value = "";
 
       fetchResumes();
@@ -70,9 +68,8 @@ function Resume() {
     }
   };
 
-  // Delete resume
   const handleDelete = async (id) => {
-    if (!confirm("Delete this resume?")) return;
+    if (!confirm("Remove this candidate profile?")) return;
 
     try {
       const response = await fetch(`${API_URL}/${id}`, {
@@ -80,10 +77,10 @@ function Resume() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to delete resume");
+        throw new Error("Could not remove candidate");
       }
 
-      setMessage("Resume deleted");
+      setMessage("Candidate profile removed");
 
       if (selectedResume?.id === id) {
         setSelectedResume(null);
@@ -96,7 +93,6 @@ function Resume() {
     }
   };
 
-  // Select a resume
   const handleView = async (id) => {
     try {
       const response = await fetch(`${API_URL}/${id}`);
@@ -105,11 +101,10 @@ function Resume() {
       setSelectedResume(data.resume);
     } catch (error) {
       console.error(error);
-      setMessage("Failed to load resume");
+      setMessage("Could not open candidate profile");
     }
   };
 
-  // Update resume
   const handleUpdate = async () => {
     if (!selectedResume) return;
 
@@ -134,7 +129,7 @@ function Resume() {
       }
 
       setSelectedResume(data.resume);
-      setMessage("Resume updated");
+      setMessage("Candidate profile updated");
 
       fetchResumes();
     } catch (error) {
@@ -144,161 +139,218 @@ function Resume() {
   };
 
   return (
-    <div className="mx-auto max-w-[1240px]">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-extrabold tracking-[-0.06em] text-[#15222c] sm:text-5xl">
-            Resume library
-          </h1>
+    <div>
 
-          <p className="mt-3 text-sm leading-6 text-[#718087]">
-            Upload, review, and keep your candidate data ready for matching.
-          </p>
+      {/* Page heading */}
+      <div className="mb-8">
+        <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-600">
+          Talent Database
+        </p>
+
+        <h1 className="mt-2 text-4xl font-black tracking-tight text-slate-900 sm:text-5xl">
+          Candidate Pool
+        </h1>
+
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500">
+          Build a searchable collection of candidate profiles from uploaded
+          resumes.
+        </p>
+      </div>
+
+      {/* Upload panel */}
+      <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+
+        <div className="mb-5 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-cyan-300">
+            ↑
+          </div>
+
+          <div>
+            <h2 className="font-black text-slate-900">
+              Import candidate resumes
+            </h2>
+
+            <p className="text-xs text-slate-400">
+              PDF and TXT files are supported
+            </p>
+          </div>
         </div>
 
-        {/* Upload */}
-        <div className="mb-8 border border-[#e1e4dd] bg-[#fbfbf7] p-6 sm:p-8">
-          <h2 className="mb-4 text-lg font-semibold">
-            Upload Resumes
-          </h2>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
 
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <input
-              id="fileInput"
-              type="file"
-              multiple
-              accept=".pdf,.txt"
-              onChange={(e) => setFiles(Array.from(e.target.files))}
-              className="block w-full rounded-lg border border-[#d9dfd8] bg-white p-2.5 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-[#edf3e7] file:px-3 file:py-2 file:text-xs file:font-bold"
-            />
+          <input
+            id="fileInput"
+            type="file"
+            multiple
+            accept=".pdf,.txt"
+            onChange={(e) =>
+              setFiles(Array.from(e.target.files))
+            }
+            className="block w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-slate-900 file:px-4 file:py-2 file:text-xs file:font-bold file:text-white"
+          />
+
+          <button
+            onClick={handleUpload}
+            disabled={loading}
+            className="rounded-xl bg-cyan-400 px-6 py-3 text-sm font-black text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading ? "Analyzing..." : "Process Resumes"}
+          </button>
+        </div>
+
+        {files.length > 0 && (
+          <p className="mt-3 text-sm font-medium text-cyan-700">
+            {files.length} file(s) queued for processing
+          </p>
+        )}
+
+        <p className="mt-3 text-xs text-slate-400">
+          Maximum 20 files per upload.
+        </p>
+
+        {message && (
+          <p className="mt-4 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
+            {message}
+          </p>
+        )}
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
+
+        {/* Candidate list */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Database
+              </p>
+
+              <h2 className="mt-1 text-xl font-black text-slate-900">
+                Candidate profiles
+              </h2>
+            </div>
 
             <button
-              onClick={handleUpload}
-              disabled={loading}
-              className="rounded-lg bg-[#15222c] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#273944] disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={fetchResumes}
+              className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50"
             >
-              {loading ? "Processing..." : "Upload"}
+              Reload
             </button>
           </div>
 
-          {files.length > 0 && (
-            <p className="mt-3 text-sm text-gray-500">
-              {files.length} file(s) selected
-            </p>
-          )}
-
-          <label className="mt-3 block text-sm text-gray-500">
-            You can upload up to 20 resumes at a time.
-          </label>
-
-          {message && (
-            <p className="mt-4 rounded-lg bg-gray-50 p-3 text-sm text-gray-600">
-              {message}
-            </p>
-          )}
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-2">
-          {/* Resume List */}
-          <div className="border border-[#e1e4dd] bg-[#fbfbf7] p-6 sm:p-8">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">
-                Resumes
-              </h2>
-
-              <button
-                onClick={fetchResumes}
-                className="text-sm text-gray-500 hover:text-black"
-              >
-                Refresh
-              </button>
-            </div>
-
-            {resumes.length === 0 ? (
-              <p className="text-sm text-gray-500">
-                No resumes found.
+          {resumes.length === 0 ? (
+            <div className="flex min-h-48 items-center justify-center rounded-xl border border-dashed border-slate-200">
+              <p className="text-sm text-slate-400">
+                No candidate profiles yet.
               </p>
-            ) : (
-              <div className="space-y-3">
-                {resumes.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between rounded-lg border border-gray-200 p-4"
-                  >
-                    <div>
-                      <p className="font-medium text-gray-900">
-                        {item.resume?.name || "Unnamed Candidate"}
-                      </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {resumes.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-xl border border-slate-200 p-4 transition hover:border-cyan-200 hover:bg-slate-50"
+                >
+                  <div className="flex items-center justify-between gap-4">
 
-                      <p className="text-sm text-gray-500">
-                        {item.resume?.email || "No email"}
-                      </p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-xs font-black text-cyan-300">
+                        {(item.resume?.name || "U")
+                          .charAt(0)
+                          .toUpperCase()}
+                      </div>
 
-                      <p className="mt-1 text-xs text-gray-400">
-                        ID: {item.id}
-                      </p>
+                      <div className="min-w-0">
+                        <p className="truncate font-bold text-slate-900">
+                          {item.resume?.name ||
+                            "Unnamed candidate"}
+                        </p>
+
+                        <p className="truncate text-sm text-slate-500">
+                          {item.resume?.email ||
+                            "No email available"}
+                        </p>
+
+                        <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                          Profile {item.id}
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex shrink-0 gap-2">
                       <button
                         onClick={() => handleView(item.id)}
-                        className="rounded-md border px-3 py-1.5 text-sm hover:bg-gray-50"
+                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-white"
                       >
-                        View
+                        Open
                       </button>
 
                       <button
                         onClick={() => handleDelete(item.id)}
-                        className="rounded-md bg-red-50 px-3 py-1.5 text-sm text-red-600 hover:bg-red-100"
+                        className="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-100"
                       >
-                        Delete
+                        Remove
                       </button>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Resume Editor */}
-          <div className="border border-[#e1e4dd] bg-[#fbfbf7] p-6 sm:p-8">
-            <h2 className="mb-4 text-lg font-semibold">
-              Resume Details
-            </h2>
-
-            {!selectedResume ? (
-              <p className="text-sm text-gray-500">
-                Select a resume to view or edit it.
-              </p>
-            ) : (
-              <>
-                <div className="mb-4 rounded-lg bg-gray-50 p-3">
-                  <p className="text-xs text-gray-400">
-                    Resume ID
-                  </p>
-
-                  <p className="font-medium">
-                    {selectedResume.id}
-                  </p>
                 </div>
-
-                <ResumeEditor
-                  resume={selectedResume.resume}
-                  onChange={(resume) =>
-                    setSelectedResume({ ...selectedResume, resume })
-                  }
-                />
-
-                <button
-                  onClick={handleUpdate}
-                  className="mt-4 w-full rounded-lg bg-[#15222c] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#273944]"
-                >
-                  Save Changes
-                </button>
-              </>
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
+
+        {/* Editor */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+
+          <div className="mb-5">
+            <p className="text-xs font-bold uppercase tracking-wider text-cyan-600">
+              Profile editor
+            </p>
+
+            <h2 className="mt-1 text-xl font-black text-slate-900">
+              Candidate information
+            </h2>
+          </div>
+
+          {!selectedResume ? (
+            <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50">
+              <p className="text-sm text-slate-400">
+                Open a candidate profile to inspect the extracted data.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="mb-5 rounded-xl bg-slate-900 p-4 text-white">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Profile identifier
+                </p>
+
+                <p className="mt-1 font-black">
+                  #{selectedResume.id}
+                </p>
+              </div>
+
+              <ResumeEditor
+                resume={selectedResume.resume}
+                onChange={(resume) =>
+                  setSelectedResume({
+                    ...selectedResume,
+                    resume,
+                  })
+                }
+              />
+
+              <button
+                onClick={handleUpdate}
+                className="mt-5 w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-black text-white transition hover:bg-slate-800"
+              >
+                Commit Profile Changes
+              </button>
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

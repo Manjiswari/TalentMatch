@@ -1,27 +1,23 @@
 function ScoreBadge({ score }) {
   const numericScore = Number(score);
 
-  let className =
-    "bg-gray-100 text-gray-600";
+  let className = "bg-slate-100 text-slate-600";
 
   if (numericScore >= 8) {
-    className =
-      "bg-[#e2f5b7] text-[#526e3e]";
+    className = "bg-emerald-50 text-emerald-700";
   } else if (numericScore >= 5) {
-    className =
-      "bg-yellow-50 text-yellow-700";
+    className = "bg-amber-50 text-amber-700";
   } else {
-    className =
-      "bg-red-50 text-red-600";
+    className = "bg-rose-50 text-rose-600";
   }
 
   return (
     <span
-      className={`inline-flex rounded-full px-3 py-1 text-sm font-bold ${className}`}
+      className={`inline-flex rounded-lg px-3 py-1.5 text-sm font-black ${className}`}
     >
       {Number.isFinite(numericScore)
         ? `${numericScore}/10`
-        : "—"}
+        : "N/A"}
     </span>
   );
 }
