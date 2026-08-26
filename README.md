@@ -8,7 +8,7 @@ The application uses **Google Gemini AI** to extract structured information from
 
 Watch the complete project demo:
 
-[▶️ TalentMatch — AI Resume Screening Demo](https://youtu.be/EhT1QX5Q1XM)
+[▶️ TalentMatch — AI Resume Screening Demo](https://drive.google.com/file/d/1cxxFCt0JoZJD_Q_D3D693WtsTX0RdH0x/view?usp=sharing)
 
 ---
 
